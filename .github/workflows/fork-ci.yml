@@ -70,6 +70,9 @@ jobs:
             !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
           sparse-checkout-cone-mode: false
       - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
+      # Ubuntu 24.04 blocks unprivileged user namespaces, which the Cursor SDK's
+      # command sandbox needs in the provider tests.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - uses: ./.github/actions/setup-ci-deps
       - run: vp run --filter @t3tools/desktop ensure:electron
       - run: python3 -B .github/scripts/stage-preview-bundle.test.py
