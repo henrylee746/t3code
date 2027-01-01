@@ -108,7 +108,7 @@ import { withProviderEnabled } from "@t3tools/client-runtime/provider-instance-s
 import { getProviderSummary } from "@t3tools/client-runtime/provider-status";
 import { AddProviderInstanceDialog } from "../settings/AddProviderInstanceDialog";
 import { useDesktopCliCommand } from "../settings/CliCommandSettingsRow";
-import { useTelemetryLockedOffMessage } from "../settings/TelemetrySettings";
+import { useLocalTelemetryTier, useTelemetryLockedOffMessage } from "../settings/TelemetrySettings";
 import { TerminalViewport } from "../ThreadTerminalDrawer";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import {
@@ -446,6 +446,12 @@ function TelemetryNotice({ environmentId }: { readonly environmentId: Environmen
   const lockedOff = useTelemetryLockedOffMessage();
   const telemetryOff =
     managedTelemetryOffMessage(useManagedPolicy(environmentId), messages) ?? lockedOff;
+  const localTier = useLocalTelemetryTier();
+  const hostTier = useAtomValue(serverEnvironment.configValueAtom(environmentId))?.observability
+    ?.telemetry?.effectiveTier;
+  // Nothing to disclose unless this device or the computer it is setting up has opted in.
+  const collecting = [localTier, hostTier].some((tier) => tier === "minimal" || tier === "full");
+  if (telemetryOff === undefined && !collecting) return null;
   return (
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
       {telemetryOff === undefined ? (

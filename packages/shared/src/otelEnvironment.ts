@@ -400,8 +400,12 @@ export const isRelayTracingEnabled = (
   Config.all(sdkFlags).pipe(
     Effect.map(
       ({ t3, spec }) =>
-        resolveTelemetryStatus({ env, ...telemetry }).effectiveTier !== "off" &&
-        !(t3.value ?? spec.value ?? false),
+        resolveTelemetryStatus({
+          env,
+          ...telemetry,
+          // Without a saved level this asks only whether the environment or policy forbids traces.
+          configuredTier: telemetry?.configuredTier ?? "minimal",
+        }).effectiveTier !== "off" && !(t3.value ?? spec.value ?? false),
     ),
     Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnvRecord(env))),
     Effect.orDie,
